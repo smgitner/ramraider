@@ -19,6 +19,13 @@ Status key: **done** = implemented, and unit-tested or runtime-checked on a real
 
 Measured CPU: about 0.5% of one core at the default 2 s / 5 s intervals.
 
+## v1.1: "What to do" advice (done, 2026-12-14)
+
+| Item | Status | Evidence |
+|---|---|---|
+| LLMAdvisor: ranked tips (unload model, close big app, smaller quant, GPU offload + limit, multiple models, keep_alive, old swap, capacity) | done | 13 unit tests in `LLMAdvisorTests` |
+| "What to do" popover section with copyable commands | done | Rendered with `--render-snapshot` (capacity tips); urgent/command rows covered by tests only, not yet seen under real pressure |
+
 ## Not yet verified on this machine
 
 - A real Ollama model load (`ollama run llama3.2`): the API path was verified against a stand-in server only.
@@ -28,7 +35,7 @@ Measured CPU: about 0.5% of one core at the default 2 s / 5 s intervals.
 ## Ideas (not started)
 
 - Short history sparkline of headroom over the last 10 minutes
-- "Will this model fit?" helper: enter a model size and see predicted headroom
+- "Will this model fit?" helper: enter a model size and see predicted headroom (the capacity tip covers the passive version)
 - One-click unload for Ollama models (`POST /api/generate` with `keep_alive: 0`)
 - Developer ID signing + notarization for sharing builds
 - Support more runtime APIs (llama-server `/props`, Jan, GPT4All) when they expose memory figures

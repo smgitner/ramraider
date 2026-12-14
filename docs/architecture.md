@@ -15,13 +15,14 @@ DispatchSource memory-pressure ───┤      (URLSession, 500 ms timeout)  �
                            │  breakdown = HeadroomCalculator.breakdown(snapshot, llmUsage, buffer)
                            │  status    = HeadroomCalculator.status(pressure, headroom, swapGrowing)
                            │  alerts    = AlertPolicy.evaluate(...) → AlertManager.post
+                           │  advice    = LLMAdvisor.advice(...)  ("What to do" tips)
                            ▼
               MenuBarLabel · PopoverView · SettingsView
 ```
 
 ## Principles
 
-- **Pure core, thin I/O shell.** `MemorySnapshot`, `HeadroomCalculator`, `LLMNameMatcher`, `LLMDetector`, `AppGroup`, `AlertPolicy` and `LLMAPIParser` are pure value logic, tested with fake inputs. Only `MemorySampler`, `ProcessScanner`, `LLMAPIClient` and `AlertManager` talk to the OS.
+- **Pure core, thin I/O shell.** `MemorySnapshot`, `HeadroomCalculator`, `LLMNameMatcher`, `LLMDetector`, `LLMAdvisor`, `AppGroup`, `AlertPolicy` and `LLMAPIParser` are pure value logic, tested with fake inputs. Only `MemorySampler`, `ProcessScanner`, `LLMAPIClient` and `AlertManager` talk to the OS.
 - **Headroom comes from system counters only.** LLM detection only splits the bar. A wrong or missing LLM reading can never make the headroom number wrong.
 - **Cheap sampling.** A memory sample is one Mach call plus three sysctls. Process scans run off the main thread and cache each process's identity (name, path, bundle, arguments) by (pid, start time), so steady-state scans only call `proc_pid_rusage`. Measured at about 0.5% of one core on a 32 GB M-series Mac with about 1,000 processes.
 - **Honest UI.** There are empty states ("No local LLM detected", "size unknown"), every LLM entry is labelled with its data source, and the unreadable-process count is shown.

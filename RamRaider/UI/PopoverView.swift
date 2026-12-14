@@ -10,6 +10,10 @@ struct PopoverView: View {
             if let snapshot = model.snapshot, let breakdown = model.breakdown {
                 HeaderView(model: model, snapshot: snapshot, breakdown: breakdown)
                 MemoryBarView(breakdown: breakdown)
+                if !model.advice.isEmpty {
+                    Divider()
+                    AdviceSection(tips: model.advice)
+                }
                 Divider()
                 LLMSection(entries: model.llmEntries, hasScanned: model.hasScanned)
                 Divider()
@@ -84,6 +88,94 @@ private struct HeaderView: View {
         if model.swapGrowing { parts.append("swap is growing") }
         parts.append("\(ByteFormat.gigabytes(breakdown.safetyBuffer)) buffer held back")
         return parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - What to do
+
+private struct AdviceSection: View {
+    let tips: [AdviceTip]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("What to do").font(.headline)
+            ForEach(tips) { tip in
+                AdviceRow(tip: tip)
+            }
+        }
+    }
+}
+
+private struct AdviceRow: View {
+    let tip: AdviceTip
+    @State private var copied = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(color)
+                .frame(width: 16)
+                .accessibilityLabel(severityName)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tip.title)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(tip.detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let command = tip.command {
+                    HStack(spacing: 6) {
+                        Text(command)
+                            .font(.system(.caption, design: .monospaced))
+                            .textSelection(.enabled)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: 0)
+                        Button {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(command, forType: .string)
+                            copied = true
+                        } label: {
+                            Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Copy command")
+                        .accessibilityLabel(copied ? "Copied" : "Copy command \(command)")
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 4))
+                }
+            }
+        }
+    }
+
+    private var symbol: String {
+        switch tip.severity {
+        case .urgent: "exclamationmark.triangle.fill"
+        case .suggestion: "lightbulb.fill"
+        case .info: "info.circle.fill"
+        case .ok: "checkmark.circle.fill"
+        }
+    }
+
+    private var color: Color {
+        switch tip.severity {
+        case .urgent: .red
+        case .suggestion: .yellow
+        case .info: .blue
+        case .ok: .green
+        }
+    }
+
+    private var severityName: String {
+        switch tip.severity {
+        case .urgent: "Urgent"
+        case .suggestion: "Suggestion"
+        case .info: "Info"
+        case .ok: "All clear"
+        }
     }
 }
 

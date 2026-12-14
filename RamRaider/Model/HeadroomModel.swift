@@ -52,6 +52,18 @@ final class HeadroomModel {
         )
     }
 
+    /// Ranked "What to do" tips for running the local LLM efficiently.
+    var advice: [AdviceTip] {
+        guard let snapshot, let breakdown, hasScanned else { return [] }
+        return LLMAdvisor.advice(for: LLMAdvisor.Input(
+            snapshot: snapshot,
+            breakdown: breakdown,
+            swapGrowing: swapGrowing,
+            llms: detection.llmEntries,
+            topApps: detection.topApps
+        ))
+    }
+
     var menuBarText: String {
         guard let breakdown else { return "–" }
         if settings.showPercent {

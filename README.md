@@ -15,6 +15,7 @@ That number is the **headroom**. It sits in the menu bar next to a coloured dot.
 - [Using RamRaider](#using-ramraider)
 - [How the numbers are calculated](#how-the-numbers-are-calculated)
 - [How LLMs are detected](#how-llms-are-detected)
+- [What to do: the advice rules](#what-to-do-the-advice-rules)
 - [Verifying against Activity Monitor](#verifying-against-activity-monitor)
 - [Known caveats](#known-caveats)
 - [Project layout](#project-layout)
@@ -69,6 +70,7 @@ This waits for one sample and one process scan. It then writes `popover.png` and
 
 - Big headroom number, total RAM, and the current pressure level
 - A stacked bar: **LLM | Apps | System (wired) | Compressed | Free/cached**, with a legend in GB
+- **What to do:** up to three ranked tips for running your model efficiently, such as unloading a model, closing a big app, using a smaller quantization, or how big a model still fits. Commands come with a copy button (see [the rules](#what-to-do-the-advice-rules))
 - **Local LLMs:** each loaded model or LLM process, its memory, where the number came from, and for Ollama how long until the model unloads
 - **Top apps:** the six largest apps by memory footprint, with helper processes grouped under their app
 - Swap used, the GPU wired-memory cap, Settings (⌘,), Quit (⌘Q)
@@ -126,6 +128,21 @@ Attributing memory to the LLM changes only how the bar is split. It never change
 
 LLM processes are left out of the *Top apps* list so they aren't counted twice.
 
+## What to do: the advice rules
+
+`LLMAdvisor` turns the live readings into at most three tips, most urgent first. Each rule depends only on measured values:
+
+| Situation | Tip | Copyable command |
+|---|---|---|
+| Pressure critical, swap growing, or headroom below zero (**urgent**), or under 4 GB / pressure warning (**suggestion**) | Unload the largest model; close the largest app (≥ 1 GB); use a smaller or 4-bit model or a shorter context | `ollama stop <model>` / `lms unload --all` |
+| An Ollama model has less than 95% of its weights on the GPU | It's running partly on the CPU (slow); free memory or pick a smaller model. If the GPU limit is the macOS default, it also offers to raise it, leaving 8 GB for macOS | `sudo sysctl iogpu.wired_limit_mb=<RAM − 8 GB>` (resets at restart) |
+| Two or more models loaded and headroom under 8 GB | Unload the unused ones | `launchctl setenv OLLAMA_MAX_LOADED_MODELS 1` |
+| An Ollama model with `keep_alive -1` (never unloads) | Let idle models unload after 5 minutes | `launchctl setenv OLLAMA_KEEP_ALIVE 5m` |
+| ≥ 0.5 GB in swap that isn't growing | Info only: leftover swap is harmless | — |
+| Plenty of room | How big a model still fits: the smaller of headroom and the GPU wired limit minus what models already use, converted to a parameter count | — |
+
+Rules of thumb: a 4-bit (Q4_K_M) model needs about **0.6 GB per billion parameters plus ~1 GB** for context. When `iogpu.wired_limit_mb` is 0, macOS's GPU limit is about **2/3 of RAM on Macs with 36 GB or less, and 3/4 above that**. RamRaider never runs these commands itself. It only shows them for you to copy.
+
 ## Verifying against Activity Monitor
 
 1. Open **Activity Monitor → Memory** and look at the summary panel at the bottom.
@@ -150,7 +167,8 @@ LLM processes are left out of the *Top apps* list so they aren't counted twice.
 
 - **mmap under-counting.** llama.cpp-based runtimes (Ollama, llama-server, LM Studio, koboldcpp) memory-map model weights. Mapped, file-backed pages often don't appear in a process's `ri_phys_footprint`, so the process layer can under-report a model's size by gigabytes. When an API reports a size, RamRaider uses it instead and labels the source. The *headroom* number isn't affected, because it comes from system-wide counters.
 - **Root processes can't be read.** Without root, `proc_pid_rusage` fails for processes owned by root or other users (`WindowServer`, `kernel_task`, most daemons). RamRaider skips them and says how many were skipped. Their memory still counts in the system-wide numbers.
-- **GPU cap default.** When `iogpu.wired_limit_mb` is 0, macOS picks the GPU wired limit itself, roughly 75% of RAM on larger Macs and about two-thirds on smaller ones. RamRaider shows "default (~75% of RAM)" instead of guessing an exact figure.
+- **GPU cap default.** When `iogpu.wired_limit_mb` is 0, macOS picks the GPU wired limit itself, roughly 75% of RAM on larger Macs and about two-thirds on smaller ones. The footer shows "default (~75% of RAM)"; the advice uses the 2/3 vs 3/4 estimate.
+- **Advice is guidance, not a guarantee.** Parameter counts and the GPU-limit default are rules of thumb. The GPU-offload tip only appears for Ollama, because it's the only runtime that reports how much of a model is on the GPU.
 - **Attribution is an estimate.** Unified memory doesn't label pages by owner. The LLM split between wired and app memory follows the runtime's GPU/CPU report or a reasonable default. Totals are exact; the split is approximate.
 - **Ad-hoc signing.** Launch at login and notifications work with the ad-hoc signature on the Mac that built the app. macOS may ask you to approve the login item in System Settings → General → Login Items.
 - **Menu bar overflow.** On a crowded menu bar macOS may hide the item behind the ••• overflow. Drag it with ⌘ to reorder, or use `--render-snapshot` to check it.
@@ -163,11 +181,11 @@ RamRaider/
   App/RamRaiderApp.swift     MenuBarExtra + Settings scenes
   Memory/                    MemorySnapshot (pure math), MemorySampler (Mach + sysctl)
   Processes/                 ProcessScanner (libproc), AppGroup (helper grouping)
-  LLM/                       LLMAPIClient (Ollama / LM Studio), LLMNameMatcher, LLMDetector
+  LLM/                       LLMAPIClient (Ollama / LM Studio), LLMNameMatcher, LLMDetector, LLMAdvisor
   Model/                     HeadroomCalculator (pure), HeadroomModel (@Observable), AppSettings
   Alerts/                    AlertPolicy (pure debounce), AlertManager (UserNotifications)
   UI/                        MenuBarLabel, PopoverView, MemoryBarView, SettingsView, SnapshotRenderer
-RamRaiderTests/              Swift Testing suites with fake stats (40 tests)
+RamRaiderTests/              Swift Testing suites with fake stats (53 tests)
 docs/                        Architecture notes and roadmap
 ```
 
