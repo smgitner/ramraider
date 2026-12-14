@@ -1,0 +1,34 @@
+# RamRaider roadmap
+
+Status key: **done** = implemented, and unit-tested or runtime-checked on a real Mac.
+
+## v1.0: initial build (done, 2026-12-14)
+
+| Item | Status | Evidence |
+|---|---|---|
+| XcodeGen project, Swift 6, macOS 14+, LSUIElement, sandbox off, hardened runtime, ad-hoc signing | done | `xcodebuild` Release build; `codesign -dv` shows `flags=0x10002(adhoc,runtime)` |
+| MemorySampler: vm stats, swap, pressure level + pressure events, GPU wired limit | done | Live values matched `vm_stat` |
+| ProcessScanner: libproc footprints, helper grouping, identity cache | done | Unit tests; live Top apps list |
+| LLM API layer: Ollama `/api/ps`, LM Studio `/api/v0/models` | done | Parser unit tests; end-to-end run against a stand-in `/api/ps` server |
+| LLM process layer with editable name list (incl. Python + mlx_lm via argv) | done | Matcher unit tests |
+| HeadroomModel, stacked bar breakdown, status colour, swap-growth detection | done | Unit tests |
+| Menu bar label (dot + GB / %), popover, Settings window | done | Rendered with `--render-snapshot` |
+| Alerts with 5-minute debounce | done (policy tested) | AlertPolicy unit tests; banner delivery depends on the user granting notification permission |
+| Launch at login (SMAppService) | implemented | Not yet exercised end to end; may need approval in Login Items |
+| README, architecture notes, roadmap | done | This folder |
+
+Measured CPU: about 0.5% of one core at the default 2 s / 5 s intervals.
+
+## Not yet verified on this machine
+
+- A real Ollama model load (`ollama run llama3.2`): the API path was verified against a stand-in server only.
+- A real LM Studio / MLX / llama-server session.
+- Notification banner delivery and launch-at-login registration.
+
+## Ideas (not started)
+
+- Short history sparkline of headroom over the last 10 minutes
+- "Will this model fit?" helper: enter a model size and see predicted headroom
+- One-click unload for Ollama models (`POST /api/generate` with `keep_alive: 0`)
+- Developer ID signing + notarization for sharing builds
+- Support more runtime APIs (llama-server `/props`, Jan, GPT4All) when they expose memory figures

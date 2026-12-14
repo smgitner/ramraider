@@ -1,0 +1,68 @@
+name: RamRaider
+options:
+  bundleIdPrefix: app.ramraider
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ARCHS: arm64
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+targets:
+  RamRaider:
+    type: application
+    platform: macOS
+    sources:
+      - RamRaider
+    info:
+      path: RamRaider/Info.plist
+      properties:
+        CFBundleDisplayName: RamRaider
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        LSUIElement: true
+        LSMinimumSystemVersion: "14.0"
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHumanReadableCopyright: ""
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: RamRaider/RamRaider.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.ramraider.RamRaider
+        PRODUCT_NAME: RamRaider
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+        GENERATE_INFOPLIST_FILE: NO
+        COMBINE_HIDPI_IMAGES: YES
+      configs:
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+  RamRaiderTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - RamRaiderTests
+    dependencies:
+      - target: RamRaider
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.ramraider.RamRaiderTests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  RamRaider:
+    build:
+      targets:
+        RamRaider: all
+        RamRaiderTests: [test]
+    test:
+      targets:
+        - RamRaiderTests

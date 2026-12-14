@@ -1,0 +1,11 @@
+# Xcode / build output
+build/
+DerivedData/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+# macOS
+.DS_Store
+# Local tooling
+.claude/settings.local.json
