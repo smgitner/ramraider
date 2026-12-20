@@ -30,5 +30,10 @@ struct RamRaiderApp: App {
         Settings {
             SettingsView(settings: settings, model: model)
         }
+
+        Window("Connect AI Assistants", id: MCPHelpView.windowID) {
+            MCPHelpView()
+        }
+        .windowResizability(.contentSize)
     }
 }

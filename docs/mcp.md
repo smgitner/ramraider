@@ -39,7 +39,9 @@ The menu bar app doesn't need to be running. The server reads RamRaider's safety
 
 ## Connect it
 
-Replace the path below with yours if the app isn't in `/Applications`.
+**Easiest:** open RamRaider's popover and click **Connect AI…**. The built-in guide fills in this Mac's real path, lets you test the server, and walks through *Load it → Turn it on → What to ask* for each app, with copy buttons.
+
+By hand: replace the path below with yours if the app isn't in `/Applications`.
 
 ### Claude Code
 
@@ -67,7 +69,11 @@ Quit and reopen Claude Desktop.
 
 ### Codex (OpenAI)
 
-Add to `~/.codex/config.toml`:
+```bash
+codex mcp add ramraider -- /Applications/RamRaider.app/Contents/MacOS/ramraider-mcp
+```
+
+Or add to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.ramraider]

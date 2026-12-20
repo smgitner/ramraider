@@ -36,7 +36,8 @@ Measured CPU: about 0.5% of one core at the default 2 s / 5 s intervals.
 | AI-app process trees (MCP servers, CLI vs app labels, no double counting) and per-process CPU % | done | 8 tests in `ProcessUsageTests` + 2 in `SystemProbeTests`; live report checked on an M4 Mac |
 | Output excludes paths, pids and arguments | done | Live report contains no `/Users/` paths |
 | Setup docs for Claude Code, Claude Desktop, Codex; ChatGPT paste workaround | done | [docs/mcp.md](mcp.md) |
-| Registered in a real Claude / Codex client and called from a conversation | not yet | Needs the user's go-ahead to change their client config |
+| Registered in Claude Code (user scope) | done | `claude mcp get ramraider` reports ✔ Connected; not yet called from a conversation |
+| Built-in “Connect AI Assistants” help window (Load it / Turn it on / What to ask per app, Test Server, Copy Diagnostic Report) opened from the popover and Settings | done | 7 tests in `MCPSetupGuideTests`; window rendered with `--render-snapshot` (`mcp-help-*.png`); not yet clicked through in the live menu bar |
 
 ## Not yet verified on this machine
 

@@ -74,9 +74,9 @@ This waits for one sample and one process scan. It then writes `popover.png` and
 - **What to do:** up to three ranked tips for running your model efficiently, such as unloading a model, closing a big app, using a smaller quantization, or how big a model still fits. Commands come with a copy button (see [the rules](#what-to-do-the-advice-rules))
 - **Local LLMs:** each loaded model or LLM process, its memory, where the number came from, and for Ollama how long until the model unloads
 - **Top apps:** the six largest apps by memory footprint, with helper processes grouped under their app
-- Swap used, the GPU wired-memory cap, Settings (⌘,), Quit (⌘Q)
+- Swap used, the GPU wired-memory cap, Settings (⌘,), **Connect AI…** (the built-in MCP setup guide), Quit (⌘Q)
 
-**Settings:** safety buffer (default 2 GB), refresh interval (default 2 s), low-headroom alert threshold (default 3 GB), alerts on/off, launch at login, GB vs %, and the list of LLM process names.
+**Settings:** safety buffer (default 2 GB), refresh interval (default 2 s), low-headroom alert threshold (default 3 GB), alerts on/off, launch at login, GB vs %, the list of LLM process names, and a button to open the MCP setup guide.
 
 **Alerts:** a notification when headroom drops below your threshold or pressure turns critical. You get at most one notification every 5 minutes. macOS asks for notification permission on first launch.
 
@@ -152,6 +152,8 @@ The app bundle also contains `ramraider-mcp`, a read-only [MCP](https://modelcon
 claude mcp add --scope user ramraider -- /Applications/RamRaider.app/Contents/MacOS/ramraider-mcp
 ```
 
+**Built-in help:** click **Connect AI…** in the popover (or Settings › AI assistants). The window shows the server's real path, a Test Server button, and for Claude Code, Claude Desktop, Codex and ChatGPT: **1. Load it** (the exact command or config snippet, with copy buttons), **2. Turn it on** (restart and how to check it's connected), and **3. What to ask**. For ChatGPT it has a Copy Diagnostic Report button.
+
 ChatGPT can't launch local MCP servers. Run `ramraider-mcp --diagnose | pbcopy` and paste the report instead. Setup for every client, the five tools, the rules and the privacy notes are in [docs/mcp.md](docs/mcp.md).
 
 ## Verifying against Activity Monitor
@@ -195,11 +197,12 @@ RamRaider/
   LLM/                       LLMAPIClient (Ollama / LM Studio), LLMNameMatcher, LLMDetector, LLMAdvisor
   Model/                     HeadroomCalculator (pure), HeadroomModel (@Observable), AppSettings
   Alerts/                    AlertPolicy (pure debounce), AlertManager (UserNotifications)
-  UI/                        MenuBarLabel, PopoverView, MemoryBarView, SettingsView, SnapshotRenderer
+  UI/                        MenuBarLabel, PopoverView, MemoryBarView, SettingsView, MCPHelpView, SnapshotRenderer
+  Help/                      MCPSetupGuide (pure): per-app load / turn-on steps built from the server's real path
   Diagnostics/               SystemProbe (CPU ticks, load, thermal, disk), ProcessUsage, SlowdownAnalyzer (pure),
                              DiagnosticsCollector, DiagnosticReport (JSON shape)
 RamRaiderMCP/                ramraider-mcp: stdio JSON-RPC server + --diagnose CLI, embedded in the app
-RamRaiderTests/              Swift Testing suites with fake stats (75 tests)
+RamRaiderTests/              Swift Testing suites with fake stats (82 tests)
 docs/                        Architecture notes and roadmap
 ```
 

@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var settings: AppSettings
     let model: HeadroomModel
+    @Environment(\.openWindow) private var openWindow
 
     @State private var patternsText = ""
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -55,6 +56,16 @@ struct SettingsView: View {
                     if SMAppService.mainApp.status == .requiresApproval {
                         Button("Open Login Items Settings") { SMAppService.openSystemSettingsLoginItems() }
                     }
+                }
+            }
+
+            Section("AI assistants (MCP)") {
+                Text("Let Claude Code, Claude Desktop or Codex diagnose why your Mac is slow, using the MCP server built into RamRaider. ChatGPT can use a copied report.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Show How to Connect…") {
+                    NSApp.activate()
+                    openWindow(id: MCPHelpView.windowID)
                 }
             }
 

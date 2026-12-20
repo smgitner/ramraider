@@ -22,6 +22,10 @@ enum SnapshotRenderer {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             render(PopoverView(model: model).background(Color(nsColor: .windowBackgroundColor)),
                    to: directory.appendingPathComponent("popover.png"))
+            for client in [MCPSetupGuide.Client.claudeCode, .chatGPT] {
+                render(MCPHelpView(client: client).content.padding(20).background(Color(nsColor: .windowBackgroundColor)),
+                       to: directory.appendingPathComponent("mcp-help-\(client.rawValue).png"))
+            }
             render(MenuBarLabel(model: model).padding(4).background(Color(nsColor: .windowBackgroundColor)),
                    to: directory.appendingPathComponent("menubar.png"))
             printSummary(model)

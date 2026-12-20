@@ -4,6 +4,7 @@ import SwiftUI
 struct PopoverView: View {
     let model: HeadroomModel
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -39,6 +40,11 @@ struct PopoverView: View {
                 openSettings()
             }
             .keyboardShortcut(",", modifiers: .command)
+            Button("Connect AI…") {
+                NSApp.activate()
+                openWindow(id: MCPHelpView.windowID)
+            }
+            .help("How to load RamRaider's MCP server into Claude, Codex or ChatGPT")
             Spacer()
             Button("Quit RamRaider") { NSApp.terminate(nil) }
                 .keyboardShortcut("q", modifiers: .command)
