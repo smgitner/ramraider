@@ -38,6 +38,7 @@ Measured CPU: about 0.5% of one core at the default 2 s / 5 s intervals.
 | Setup docs for Claude Code, Claude Desktop, Codex; ChatGPT paste workaround | done | [docs/mcp.md](mcp.md) |
 | Registered in Claude Code (user scope) | done | `claude mcp get ramraider` reports ✔ Connected; not yet called from a conversation |
 | Built-in “Connect AI Assistants” help window (Load it / Turn it on / What to ask per app, Test Server, Copy Diagnostic Report) opened from the popover and Settings | done | 7 tests in `MCPSetupGuideTests`; window rendered with `--render-snapshot` (`mcp-help-*.png`); not yet clicked through in the live menu bar |
+| Popover footer: Open Terminal button and Purge memory button (confirmation, admin password via macOS dialog, before/after free memory; direct build only) | done | 3 tests in `SystemActionsTests` for purge result handling; both targets build; not yet clicked live (purge needs your password) |
 
 ## Mac App Store release
 

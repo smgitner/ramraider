@@ -5,6 +5,9 @@ struct PopoverView: View {
     let model: HeadroomModel
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
+    @State private var confirmingPurge = false
+    @State private var isPurging = false
+    @State private var purgeStatus: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -29,6 +32,12 @@ struct PopoverView: View {
                 ProgressView("Reading memory…")
                     .frame(maxWidth: .infinity)
             }
+            if let purgeStatus {
+                Text(purgeStatus)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             footerButtons
         }
         .padding(16)
@@ -51,6 +60,36 @@ struct PopoverView: View {
             #endif
             Spacer()
             Button {
+                SystemActions.openTerminal()
+            } label: {
+                Image(systemName: "terminal")
+            }
+            .buttonStyle(.borderless)
+            .help("Open Terminal")
+            .accessibilityLabel("Open Terminal")
+            #if !RAMRAIDER_APP_STORE
+            Button {
+                NSApp.activate()
+                confirmingPurge = true
+            } label: {
+                if isPurging {
+                    ProgressView().controlSize(.mini)
+                } else {
+                    Image(systemName: "wind")
+                }
+            }
+            .buttonStyle(.borderless)
+            .disabled(isPurging)
+            .help("Purge memory: flush the disk cache (asks for your Mac password)")
+            .accessibilityLabel("Purge memory")
+            .confirmationDialog("Purge memory?", isPresented: $confirmingPurge) {
+                Button("Purge") { runPurge() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Runs macOS's purge command, which empties the disk cache so that memory counts as free. It does not close apps or shrink a loaded model. Your Mac asks for an administrator password, and things may feel slower for a minute while the cache refills.")
+            }
+            #endif
+            Button {
                 NSApp.activate()
                 NSApp.orderFrontStandardAboutPanel(nil)
             } label: {
@@ -64,6 +103,31 @@ struct PopoverView: View {
         }
         .controlSize(.small)
     }
+
+    #if !RAMRAIDER_APP_STORE
+    private func runPurge() {
+        isPurging = true
+        purgeStatus = nil
+        let before = model.snapshot?.freeBytes
+        Task {
+            let result = await SystemActions.purgeMemory()
+            model.sampleNow(allowAlert: false)
+            isPurging = false
+            switch result {
+            case .success:
+                if let before, let after = model.snapshot?.freeBytes, after > before {
+                    purgeStatus = "Purged. Free memory went up by \(ByteFormat.gigabytes(after - before))."
+                } else {
+                    purgeStatus = "Purged. The disk cache was already small, so little changed."
+                }
+            case .cancelled:
+                purgeStatus = nil
+            case .failed(let message):
+                purgeStatus = "Purge failed: \(message)"
+            }
+        }
+    }
+    #endif
 }
 
 private extension HeadroomModel {

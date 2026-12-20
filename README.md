@@ -81,7 +81,7 @@ The walkthrough below covers the full local build. The store build keeps memory 
 - **What to do:** up to three ranked tips for running your model efficiently, such as unloading a model, closing a big app, using a smaller quantization, or how big a model still fits. Commands come with a copy button (see [the rules](#what-to-do-the-advice-rules))
 - **Local LLMs:** each loaded model or LLM process, its memory, where the number came from, and for Ollama how long until the model unloads
 - **Top apps:** the six largest apps by memory footprint, with helper processes grouped under their app
-- Swap used, the GPU wired-memory cap, Settings (⌘,), **Connect AI…** (the built-in MCP setup guide), ⓘ About (version and “RamRaider © SMG Mediaworks LLC”), Quit (⌘Q)
+- Swap used, the GPU wired-memory cap, Settings (⌘,), **Connect AI…** (the built-in MCP setup guide), a Terminal button that opens Terminal, a Purge button (asks first, then runs macOS's `purge` with your admin password to empty the disk cache; it doesn't close apps or shrink a loaded model; not in the App Store build), ⓘ About (version and “RamRaider © SMG Mediaworks LLC”), Quit (⌘Q)
 
 **Settings:** safety buffer (default 2 GB), refresh interval (default 2 s), low-headroom alert threshold (default 3 GB), alerts on/off, launch at login, GB vs %, the list of LLM process names, and a button to open the MCP setup guide.
 
@@ -209,7 +209,7 @@ RamRaider/
   Diagnostics/               SystemProbe (CPU ticks, load, thermal, disk), ProcessUsage, SlowdownAnalyzer (pure),
                              DiagnosticsCollector, DiagnosticReport (JSON shape)
 RamRaiderMCP/                ramraider-mcp: stdio JSON-RPC server + --diagnose CLI, embedded in the app
-RamRaiderTests/              Swift Testing suites with fake stats (82 tests)
+RamRaiderTests/              Swift Testing suites with fake stats (85 tests)
 docs/                        Architecture notes and roadmap
 ```
 

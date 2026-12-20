@@ -236,3 +236,18 @@ struct SlowdownAnalyzerTests {
         #expect(SlowdownAnalyzer.summary(of: findings) == "1 critical, 1 warning: Memory is overcommitted; Low Power Mode is on")
     }
 }
+
+@Suite struct SystemActionsTests {
+    @Test func purgeSuccess() {
+        #expect(SystemActions.interpret(status: 0, stderr: "") == .success)
+    }
+
+    @Test func purgeCancelledAtPasswordDialog() {
+        #expect(SystemActions.interpret(status: 1, stderr: "0:68: execution error: User canceled. (-128)") == .cancelled)
+    }
+
+    @Test func purgeFailureKeepsMessage() {
+        #expect(SystemActions.interpret(status: 1, stderr: "boom") == .failed("boom"))
+        #expect(SystemActions.interpret(status: 2, stderr: "") == .failed("exit status 2"))
+    }
+}

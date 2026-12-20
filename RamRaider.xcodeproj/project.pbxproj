@@ -13,6 +13,7 @@
 		056AC055096E50C7E965E537 /* MemoryBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E244A8C2A492E23D4929FD1 /* MemoryBarView.swift */; };
 		0A866190C0E5546CE37D6B2D /* LLMAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDD283383B7523B5D2DC2A4B /* LLMAdvisor.swift */; };
 		0A9CBB3B86A13E2E13850D96 /* DiagnosticsCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88FBC14F48B3F809728D2682 /* DiagnosticsCollector.swift */; };
+		0AE2621509F0940E90C97BA1 /* SystemActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E125DD01E7EBA0240B44EDBD /* SystemActions.swift */; };
 		0D253D2BC6CD66DC82FEAC11 /* LLMDetectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A899F54796FF4A05E56370D6 /* LLMDetectionTests.swift */; };
 		138191CE85D61D79081135E3 /* SystemProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0451C4431AF6F4AD3E2D7C1C /* SystemProbe.swift */; };
 		19975E834C0B4EAA5BF38B01 /* LLMAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDD283383B7523B5D2DC2A4B /* LLMAdvisor.swift */; };
@@ -28,6 +29,7 @@
 		59E57D4FC0C55EA65C560C2C /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55735F60E275F15320C8B716 /* AppSettings.swift */; };
 		5E16E7C543122090D2F93115 /* ProcessScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA65817572AEDA43AC4C42CF /* ProcessScanner.swift */; };
 		5F7D537C07287472B6B3952B /* AlertManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78E5A01A99EF3F52CD474846 /* AlertManager.swift */; };
+		5FC51DCBFD3BD03C0D6227FD /* SystemActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E125DD01E7EBA0240B44EDBD /* SystemActions.swift */; };
 		6246A2876E950E45A2084A87 /* MCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99729AFF00A9E2B045055D3E /* MCPServer.swift */; };
 		698C21F1E5BCBC5E6BEB95F8 /* LLMAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE6DC5935B5E1F192C56263D /* LLMAPIClient.swift */; };
 		6BE6083030AA3C130F81F5DD /* LLMAdvisorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48293AA67922F303081658BD /* LLMAdvisorTests.swift */; };
@@ -54,6 +56,7 @@
 		B161ED839601D44847C7A9C0 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD5DC79AA17FC3EFAAD9DA1 /* AppGroup.swift */; };
 		B68FDF4AB9166B01118A9249 /* ProcessScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA65817572AEDA43AC4C42CF /* ProcessScanner.swift */; };
 		B6D42DFBC729E9F21621A355 /* MCPHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C301A019A10D857B5162DFB5 /* MCPHelpView.swift */; };
+		BD3BA98A4B6203D0B86AD7AA /* SystemActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E125DD01E7EBA0240B44EDBD /* SystemActions.swift */; };
 		BDC3DE675A5C70946863A0AA /* LLMAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE6DC5935B5E1F192C56263D /* LLMAPIClient.swift */; };
 		C44E57DF2156E15E85D4BCCC /* AlertManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78E5A01A99EF3F52CD474846 /* AlertManager.swift */; };
 		C4DC1FE047A2ED646BD767CF /* MemorySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409FEE83EDABB5CB32124816 /* MemorySnapshot.swift */; };
@@ -160,6 +163,7 @@
 		CDD283383B7523B5D2DC2A4B /* LLMAdvisor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMAdvisor.swift; sourceTree = "<group>"; };
 		D4E8C3DFE31CA6072D52C46E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		D8E1502834541AA658CDF1CB /* ByteFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ByteFormat.swift; sourceTree = "<group>"; };
+		E125DD01E7EBA0240B44EDBD /* SystemActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemActions.swift; sourceTree = "<group>"; };
 		E442D0E60FFAD726A2AF12A7 /* DiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsTests.swift; sourceTree = "<group>"; };
 		E7C10B98AECC5E87C40F3FE3 /* RamRaiderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RamRaiderApp.swift; sourceTree = "<group>"; };
 		EE134E55BDE5E682A1826225 /* SnapshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotRenderer.swift; sourceTree = "<group>"; };
@@ -190,6 +194,7 @@
 			children = (
 				D8E1502834541AA658CDF1CB /* ByteFormat.swift */,
 				C53146B00888315A5612AD9A /* Sysctl.swift */,
+				E125DD01E7EBA0240B44EDBD /* SystemActions.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -505,6 +510,7 @@
 				9EB22471C6ED4CC675A16DBE /* SlowdownAnalyzer.swift in Sources */,
 				335771D516FD1E837EAC1CF0 /* SnapshotRenderer.swift in Sources */,
 				73E53656420C17E363D2DA74 /* Sysctl.swift in Sources */,
+				0AE2621509F0940E90C97BA1 /* SystemActions.swift in Sources */,
 				138191CE85D61D79081135E3 /* SystemProbe.swift in Sources */,
 				E9C79203F91F9110129B5C5E /* Theme.swift in Sources */,
 			);
@@ -535,6 +541,7 @@
 				31584D9261F68194D8B06DCE /* SettingsView.swift in Sources */,
 				DEF3EEFD1A2EBCAA4FFBEE39 /* SnapshotRenderer.swift in Sources */,
 				D0E9D9A6F31451AE43806711 /* Sysctl.swift in Sources */,
+				5FC51DCBFD3BD03C0D6227FD /* SystemActions.swift in Sources */,
 				8675A0C863F968001E7B858C /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -560,6 +567,7 @@
 				8FF96E05C0EFCDB0C78B7CD3 /* RamRaiderMCP.swift in Sources */,
 				DBC627A341A9F704668847B5 /* SlowdownAnalyzer.swift in Sources */,
 				26C7D398F9BB042F05E2E3A8 /* Sysctl.swift in Sources */,
+				BD3BA98A4B6203D0B86AD7AA /* SystemActions.swift in Sources */,
 				75591F29F9DF12A7DE65DC25 /* SystemProbe.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
