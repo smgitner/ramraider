@@ -68,3 +68,9 @@ stdout ◄── result: summary text + JSON text + structuredContent          s
 - **Non-template NSImage for the dot.** `MenuBarExtra` renders SF Symbols as monochrome templates, so the coloured dot is drawn into an `NSImage` with `isTemplate = false`.
 - **Ad-hoc signing + hardened runtime.** This is "Sign to Run Locally". The sandbox is off because `proc_pid_rusage` on other processes doesn't work inside the App Sandbox.
 - **Generated `.xcodeproj` is committed** so the project builds with plain `xcodebuild` without XcodeGen installed. `project.yml` stays the source of truth.
+
+## Mac App Store target
+
+`RamRaiderStore` uses the same memory sampler, headroom calculation, menu bar, and alert policy as the local app. Its separate target enables App Sandbox and the network client entitlement for the Ollama and LM Studio loopback APIs. It compiles out cross-process scanning and omits the MCP executable and setup UI. The local target retains those features.
+
+`scripts/mac-app-store.sh check` tests the shared core and runs a live sample in an ad-hoc sandboxed archive. The store package action archives without the smoke-test code, exports locally through Xcode, and verifies the signature and sandbox entitlement on the exported payload. See [the release guide](mac-app-store.md).

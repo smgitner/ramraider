@@ -18,7 +18,9 @@ final class HeadroomModel {
 
     @ObservationIgnored private let sampler = MemorySampler()
     @ObservationIgnored private let apiClient = LLMAPIClient()
+    #if !RAMRAIDER_APP_STORE
     @ObservationIgnored private let scanner = ProcessScanner()
+    #endif
     @ObservationIgnored let alerts = AlertManager()
     @ObservationIgnored private var alertPolicy = AlertPolicy()
     @ObservationIgnored private var swapHistory: [(date: Date, swapUsed: Int)] = []
@@ -115,7 +117,7 @@ final class HeadroomModel {
         pressureSource = nil
     }
 
-    func sampleNow() {
+    func sampleNow(allowAlert: Bool = true) {
         guard let snapshot = sampler.sample() else {
             log.error("host_statistics64 failed")
             return
@@ -126,19 +128,23 @@ final class HeadroomModel {
         swapHistory.removeAll { snapshot.timestamp.timeIntervalSince($0.date) > 60 }
         swapGrowing = HeadroomCalculator.isSwapGrowing(history: swapHistory, now: snapshot.timestamp)
 
-        evaluateAlerts()
+        if allowAlert { evaluateAlerts() }
     }
 
     func scanNow() async {
+        async let ollama = apiClient.fetchOllama()
+        async let lmStudio = apiClient.fetchLMStudio()
+        #if RAMRAIDER_APP_STORE
+        let matcher = LLMNameMatcher(patterns: [])
+        let scan = ScanResult(samples: [], unreadableCount: 0)
+        #else
         let matcher = LLMNameMatcher(patterns: settings.llmPatterns)
         let ownPID = getpid()
         let scanner = self.scanner
-
-        async let ollama = apiClient.fetchOllama()
-        async let lmStudio = apiClient.fetchLMStudio()
         let scan = await Task.detached(priority: .utility) {
             scanner.scan(excluding: ownPID)
         }.value
+        #endif
         let ollamaModels = await ollama
         let lmStudioModels = await lmStudio
 

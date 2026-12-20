@@ -88,7 +88,11 @@ final class LLMAPIClient: Sendable {
         configuration.waitsForConnectivity = false
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.httpMaximumConnectionsPerHost = 1
+        #if RAMRAIDER_APP_STORE
+        session = URLSession(configuration: configuration, delegate: LocalAPIDelegate(), delegateQueue: nil)
+        #else
         session = URLSession(configuration: configuration)
+        #endif
     }
 
     /// nil = Ollama not reachable; [] = reachable with nothing loaded.
@@ -113,3 +117,17 @@ final class LLMAPIClient: Sendable {
         }
     }
 }
+
+#if RAMRAIDER_APP_STORE
+/// Keep model requests on the two configured loopback endpoints even if a server redirects.
+private final class LocalAPIDelegate: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest
+    ) async -> URLRequest? {
+        nil
+    }
+}
+#endif

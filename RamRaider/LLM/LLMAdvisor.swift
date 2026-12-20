@@ -91,13 +91,19 @@ enum LLMAdvisor {
         let gpuCap = gpuWiredLimit(snapshot)
         for llm in knownLLMs where llm.source == .ollamaAPI && llm.gpuBytes < llm.bytes * 95 / 100 {
             let percent = llm.bytes > 0 ? llm.gpuBytes * 100 / llm.bytes : 0
-            var detail = "Only \(percent)% of it is in GPU memory, so the rest runs on the CPU and generates slowly. Free memory or choose a smaller model."
+            let baseDetail = "Only \(percent)% of it is in GPU memory, so the rest runs on the CPU and generates slowly. Free memory or choose a smaller model."
+            #if RAMRAIDER_APP_STORE
+            let detail = baseDetail
+            let command: String? = nil
+            #else
+            var detail = baseDetail
             var command: String?
             if snapshot.gpuWiredLimitMB == 0, snapshot.totalBytes - reservedForSystem > gpuCap {
                 let limitMB = (snapshot.totalBytes - reservedForSystem) / ByteFormat.mebibyte
                 detail += " Advanced: raise the GPU memory limit (keeps \(ByteFormat.gigabytes(reservedForSystem, decimals: 0)) for macOS; resets when you restart)."
                 command = "sudo sysctl iogpu.wired_limit_mb=\(limitMB)"
             }
+            #endif
             tips.append(AdviceTip(
                 id: "gpu-offload:\(llm.id)",
                 severity: .suggestion,

@@ -21,7 +21,7 @@ struct LLMEntry: Identifiable, Sendable, Equatable {
     var sourceLabel: String {
         switch source {
         case .ollamaAPI: "via Ollama API"
-        case .lmStudioAPI: "via LM Studio API + process"
+        case .lmStudioAPI: memoryKnown ? "via LM Studio API + process" : "via LM Studio API"
         case .process: "estimated from process"
         }
     }

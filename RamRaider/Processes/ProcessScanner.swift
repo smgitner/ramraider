@@ -31,6 +31,11 @@ struct ScanResult: Sendable {
 /// change for a running process, so they are cached per (pid, start time); each pass after the
 /// first only reads every process's footprint.
 final class ProcessScanner: Sendable {
+    static func isInterpreter(_ name: String) -> Bool {
+        name.lowercased().hasPrefix("python")
+    }
+
+    #if !RAMRAIDER_APP_STORE
     private struct ProcessKey: Hashable {
         var pid: Int32
         var startTime: UInt64
@@ -123,10 +128,6 @@ final class ProcessScanner: Sendable {
         name.hasPrefix("com.apple.WebKit.") ? "WebKit (Safari & web views)" : name
     }
 
-    static func isInterpreter(_ name: String) -> Bool {
-        name.lowercased().hasPrefix("python")
-    }
-
     // MARK: - libproc
 
     /// On Apple Silicon `ri_user_time` / `ri_system_time` are in Mach absolute-time ticks, not
@@ -206,4 +207,5 @@ final class ProcessScanner: Sendable {
         }
         return arguments
     }
+    #endif
 }

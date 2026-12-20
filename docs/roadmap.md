@@ -39,6 +39,16 @@ Measured CPU: about 0.5% of one core at the default 2 s / 5 s intervals.
 | Registered in Claude Code (user scope) | done | `claude mcp get ramraider` reports ✔ Connected; not yet called from a conversation |
 | Built-in “Connect AI Assistants” help window (Load it / Turn it on / What to ask per app, Test Server, Copy Diagnostic Report) opened from the popover and Settings | done | 7 tests in `MCPSetupGuideTests`; window rendered with `--render-snapshot` (`mcp-help-*.png`); not yet clicked through in the live menu bar |
 
+## Mac App Store release
+
+| Item | Status |
+| --- | --- |
+| Sandbox-ready Store target, store icon, privacy manifest, and DevGlow check/package commands | Verified locally. DevGlow ran 82 tests and built the sandboxed archive. Live memory sampling and loopback Ollama and LM Studio fixtures passed. |
+| Apple distribution signing and exported package | Pending team setup and signed export |
+| Installed TestFlight acceptance, listing assets, paid setup, and App Review | Pending |
+
+See the [Mac App Store release guide](mac-app-store.md).
+
 ## Not yet verified on this machine
 
 - A real Ollama model load (`ollama run llama3.2`): the API path was verified against a stand-in server only.

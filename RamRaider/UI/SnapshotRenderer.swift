@@ -1,3 +1,4 @@
+#if !RAMRAIDER_APP_STORE || RAMRAIDER_STORE_SMOKE
 import AppKit
 import SwiftUI
 
@@ -11,25 +12,36 @@ enum SnapshotRenderer {
     static func directoryArgument() -> URL? {
         let arguments = CommandLine.arguments
         guard let index = arguments.firstIndex(of: "--render-snapshot"), index + 1 < arguments.count else { return nil }
+        #if RAMRAIDER_STORE_SMOKE
+        return FileManager.default.temporaryDirectory
+        #else
         return URL(fileURLWithPath: arguments[index + 1], isDirectory: true)
+        #endif
     }
 
     static func run(model: HeadroomModel, into directory: URL) {
         Task { @MainActor in
+            #if RAMRAIDER_STORE_SMOKE
+            model.sampleNow(allowAlert: false)
+            await model.scanNow()
+            #else
             for _ in 0..<40 where !(model.hasScanned && model.snapshot != nil) {
                 try? await Task.sleep(for: .milliseconds(250))
             }
+            #endif
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             render(PopoverView(model: model).background(Color(nsColor: .windowBackgroundColor)),
                    to: directory.appendingPathComponent("popover.png"))
+            #if !RAMRAIDER_APP_STORE
             for client in [MCPSetupGuide.Client.claudeCode, .chatGPT] {
                 render(MCPHelpView(client: client).content.padding(20).background(Color(nsColor: .windowBackgroundColor)),
                        to: directory.appendingPathComponent("mcp-help-\(client.rawValue).png"))
             }
+            #endif
             render(MenuBarLabel(model: model).padding(4).background(Color(nsColor: .windowBackgroundColor)),
                    to: directory.appendingPathComponent("menubar.png"))
             printSummary(model)
-            exit(0)
+            exit(model.hasScanned && model.snapshot != nil ? EXIT_SUCCESS : EXIT_FAILURE)
         }
     }
 
@@ -59,3 +71,4 @@ enum SnapshotRenderer {
         print(lines.joined(separator: "\n"))
     }
 }
+#endif

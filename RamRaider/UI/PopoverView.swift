@@ -18,10 +18,12 @@ struct PopoverView: View {
                 Divider()
                 LLMSection(entries: model.llmEntries, hasScanned: model.hasScanned)
                 Divider()
+                #if !RAMRAIDER_APP_STORE
                 TopAppsSection(apps: model.detection.topApps,
                                unreadable: model.detection.unreadableCount,
                                hasScanned: model.hasScanned)
                 Divider()
+                #endif
                 FooterInfo(snapshot: snapshot)
             } else {
                 ProgressView("Reading memory…")
@@ -40,11 +42,13 @@ struct PopoverView: View {
                 openSettings()
             }
             .keyboardShortcut(",", modifiers: .command)
+            #if !RAMRAIDER_APP_STORE
             Button("Connect AI…") {
                 NSApp.activate()
                 openWindow(id: MCPHelpView.windowID)
             }
             .help("How to load RamRaider's MCP server into Claude, Codex or ChatGPT")
+            #endif
             Spacer()
             Button("Quit RamRaider") { NSApp.terminate(nil) }
                 .keyboardShortcut("q", modifiers: .command)
@@ -191,13 +195,19 @@ private struct LLMSection: View {
     let entries: [LLMEntry]
     let hasScanned: Bool
 
+    #if RAMRAIDER_APP_STORE
+    private static let emptyMessage = "No loaded models reported by Ollama or LM Studio. Start a local server and load a model to see it here."
+    #else
+    private static let emptyMessage = "No local LLM detected. Checked the Ollama and LM Studio APIs and the process names in Settings."
+    #endif
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Local LLMs").font(.headline)
             if !hasScanned {
                 Text("Scanning…").font(.caption).foregroundStyle(.secondary)
             } else if entries.isEmpty {
-                Text("No local LLM detected. Checked the Ollama and LM Studio APIs and the process names in Settings.")
+                Text(Self.emptyMessage)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

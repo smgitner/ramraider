@@ -12,6 +12,7 @@ That number is the **headroom**. It sits in the menu bar next to a coloured dot.
 
 - [Requirements](#requirements)
 - [Build and run](#build-and-run)
+- [Mac App Store builds](#mac-app-store-builds)
 - [Using RamRaider](#using-ramraider)
 - [How the numbers are calculated](#how-the-numbers-are-calculated)
 - [How LLMs are detected](#how-llms-are-detected)
@@ -56,6 +57,12 @@ build/DerivedData/Build/Products/Release/RamRaider.app/Contents/MacOS/RamRaider 
 ```
 
 This waits for one sample and one process scan. It then writes `popover.png` and `menubar.png` rendered from live data, prints the raw numbers, and quits. It's useful when macOS hides the menu bar item in the overflow (•••) or when you want the raw values to compare with `vm_stat`.
+
+## Mac App Store builds
+
+In DevGlow, run **RamRaider 1 — Check Mac App Store Build** to test a sandboxed archive, then **RamRaider 2 — Build Signed Mac App Store Package** to export an installer for App Store Connect. See the [Mac App Store release guide](docs/mac-app-store.md) for signing and first-sale setup.
+
+The walkthrough below covers the full local build. The store build keeps memory headroom, alerts and Ollama/LM Studio API detection. The local build includes Top Apps, process-based model detection and the MCP server.
 
 ## Using RamRaider
 

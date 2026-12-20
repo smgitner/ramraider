@@ -59,6 +59,7 @@ struct SettingsView: View {
                 }
             }
 
+            #if !RAMRAIDER_APP_STORE
             Section("AI assistants (MCP)") {
                 Text("Let Claude Code, Claude Desktop or Codex diagnose why your Mac is slow, using the MCP server built into RamRaider. ChatGPT can use a copied report.")
                     .font(.caption)
@@ -92,12 +93,17 @@ struct SettingsView: View {
             } header: {
                 Text("LLM process names")
             }
+            #endif
         }
         .formStyle(.grouped)
         .frame(width: 480)
+        #if !RAMRAIDER_APP_STORE
         .frame(minHeight: 560)
+        #endif
         .onAppear {
+            #if !RAMRAIDER_APP_STORE
             patternsText = settings.llmPatterns.joined(separator: "\n")
+            #endif
             launchAtLogin = SMAppService.mainApp.status == .enabled
             updateLoginItemMessage()
         }
