@@ -16,6 +16,7 @@ That number is the **headroom**. It sits in the menu bar next to a coloured dot.
 - [How the numbers are calculated](#how-the-numbers-are-calculated)
 - [How LLMs are detected](#how-llms-are-detected)
 - [What to do: the advice rules](#what-to-do-the-advice-rules)
+- [MCP server: ask Claude or ChatGPT why your Mac is slow](#mcp-server-ask-claude-or-chatgpt-why-your-mac-is-slow)
 - [Verifying against Activity Monitor](#verifying-against-activity-monitor)
 - [Known caveats](#known-caveats)
 - [Project layout](#project-layout)
@@ -143,6 +144,16 @@ LLM processes are left out of the *Top apps* list so they aren't counted twice.
 
 Rules of thumb: a 4-bit (Q4_K_M) model needs about **0.6 GB per billion parameters plus ~1 GB** for context. When `iogpu.wired_limit_mb` is 0, macOS's GPU limit is about **2/3 of RAM on Macs with 36 GB or less, and 3/4 above that**. RamRaider never runs these commands itself. It only shows them for you to copy.
 
+## MCP server: ask Claude or ChatGPT why your Mac is slow
+
+The app bundle also contains `ramraider-mcp`, a read-only [MCP](https://modelcontextprotocol.io) server. Claude Code, Claude Desktop and Codex can call it to diagnose a slow Mac. It checks memory pressure and swap, CPU hogs, heat, Low Power Mode, disk space, how heavy the Claude / ChatGPT / Cursor apps and the MCP servers they started are, and local LLMs. It answers with ranked findings and a fix for each, and says "No local bottleneck found" when the slowness is the network or the service.
+
+```bash
+claude mcp add --scope user ramraider -- /Applications/RamRaider.app/Contents/MacOS/ramraider-mcp
+```
+
+ChatGPT can't launch local MCP servers. Run `ramraider-mcp --diagnose | pbcopy` and paste the report instead. Setup for every client, the five tools, the rules and the privacy notes are in [docs/mcp.md](docs/mcp.md).
+
 ## Verifying against Activity Monitor
 
 1. Open **Activity Monitor → Memory** and look at the summary panel at the bottom.
@@ -185,11 +196,15 @@ RamRaider/
   Model/                     HeadroomCalculator (pure), HeadroomModel (@Observable), AppSettings
   Alerts/                    AlertPolicy (pure debounce), AlertManager (UserNotifications)
   UI/                        MenuBarLabel, PopoverView, MemoryBarView, SettingsView, SnapshotRenderer
-RamRaiderTests/              Swift Testing suites with fake stats (53 tests)
+  Diagnostics/               SystemProbe (CPU ticks, load, thermal, disk), ProcessUsage, SlowdownAnalyzer (pure),
+                             DiagnosticsCollector, DiagnosticReport (JSON shape)
+RamRaiderMCP/                ramraider-mcp: stdio JSON-RPC server + --diagnose CLI, embedded in the app
+RamRaiderTests/              Swift Testing suites with fake stats (75 tests)
 docs/                        Architecture notes and roadmap
 ```
 
 ## Docs
 
 - [docs/architecture.md](docs/architecture.md): data flow, threading, and design decisions
+- [docs/mcp.md](docs/mcp.md): the MCP server, setup for Claude / Codex / ChatGPT, tools and privacy
 - [docs/roadmap.md](docs/roadmap.md): what's done and what's next

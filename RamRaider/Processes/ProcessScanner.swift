@@ -15,6 +15,10 @@ struct ProcessSample: Sendable, Equatable {
     /// Command-line arguments; only collected for interpreter processes (Python) so the
     /// LLM matcher can recognise `python -m mlx_lm.server`. Never displayed or logged.
     var arguments: [String] = []
+    /// Total CPU time (user + system) in nanoseconds since the process started.
+    var cpuTimeNanos: UInt64 = 0
+    /// Parent process id, used to attribute child processes (e.g. MCP servers) to their app.
+    var parentPID: Int32 = 0
 }
 
 struct ScanResult: Sendable {
@@ -38,6 +42,7 @@ final class ProcessScanner: Sendable {
         var groupName: String
         var bundlePath: String?
         var arguments: [String]
+        var parentPID: Int32
     }
 
     private let identities = OSAllocatedUnfairLock<[ProcessKey: Identity]>(initialState: [:])
@@ -74,7 +79,9 @@ final class ProcessScanner: Sendable {
                 groupName: identity.groupName,
                 bundlePath: identity.bundlePath,
                 footprint: Int(usage.ri_phys_footprint),
-                arguments: identity.arguments
+                arguments: identity.arguments,
+                cpuTimeNanos: Self.nanoseconds(fromMachTicks: usage.ri_user_time &+ usage.ri_system_time),
+                parentPID: identity.parentPID
             ))
         }
 
@@ -94,7 +101,8 @@ final class ProcessScanner: Sendable {
             path: path,
             groupName: bundle?.name ?? friendlyName(forExecutable: name),
             bundlePath: bundle?.path,
-            arguments: isInterpreter(name) ? arguments(of: pid) : []
+            arguments: isInterpreter(name) ? arguments(of: pid) : [],
+            parentPID: parentPID(of: pid)
         )
     }
 
@@ -120,6 +128,25 @@ final class ProcessScanner: Sendable {
     }
 
     // MARK: - libproc
+
+    /// On Apple Silicon `ri_user_time` / `ri_system_time` are in Mach absolute-time ticks, not
+    /// nanoseconds (the timebase is 125/3); convert with `mach_timebase_info`.
+    private static let timebase: (numer: UInt64, denom: UInt64) = {
+        var info = mach_timebase_info_data_t()
+        guard mach_timebase_info(&info) == KERN_SUCCESS, info.denom > 0 else { return (1, 1) }
+        return (UInt64(info.numer), UInt64(info.denom))
+    }()
+
+    static func nanoseconds(fromMachTicks ticks: UInt64) -> UInt64 {
+        ticks.multipliedReportingOverflow(by: timebase.numer).partialValue / timebase.denom
+    }
+
+    private static func parentPID(of pid: Int32) -> Int32 {
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return 0 }
+        return Int32(bitPattern: info.pbi_ppid)
+    }
 
     private static func allPIDs() -> [Int32] {
         let estimate = proc_listallpids(nil, 0)

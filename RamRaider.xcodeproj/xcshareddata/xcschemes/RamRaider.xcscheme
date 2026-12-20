@@ -35,6 +35,20 @@
                ReferencedContainer = "container:RamRaider.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F1A99A00B79006B146D78734"
+               BuildableName = "ramraider-mcp"
+               BlueprintName = "ramraider-mcp"
+               ReferencedContainer = "container:RamRaider.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

@@ -19,6 +19,13 @@ targets:
     platform: macOS
     sources:
       - RamRaider
+    dependencies:
+      # Ship the MCP server inside the app: RamRaider.app/Contents/MacOS/ramraider-mcp
+      - target: ramraider-mcp
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
     info:
       path: RamRaider/Info.plist
       properties:
@@ -46,6 +53,29 @@ targets:
       configs:
         Release:
           CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+  ramraider-mcp:
+    type: tool
+    platform: macOS
+    sources:
+      - RamRaiderMCP
+      # Shared, UI-free core (also compiled into the app)
+      - RamRaider/Support
+      - RamRaider/Memory
+      - RamRaider/Processes
+      - RamRaider/LLM
+      - RamRaider/Diagnostics
+      - RamRaider/Model/HeadroomCalculator.swift
+    settings:
+      base:
+        PRODUCT_NAME: ramraider-mcp
+        PRODUCT_BUNDLE_IDENTIFIER: app.ramraider.mcp
+        GENERATE_INFOPLIST_FILE: YES
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
   RamRaiderTests:
     type: bundle.unit-test
     platform: macOS
@@ -62,6 +92,7 @@ schemes:
     build:
       targets:
         RamRaider: all
+        ramraider-mcp: all
         RamRaiderTests: [test]
     test:
       targets:

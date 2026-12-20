@@ -35,6 +35,33 @@ Swift 6 language mode with complete strict concurrency.
 - `MemorySampler`, `LLMAPIClient` and `ProcessScanner` are `Sendable` final classes. The scanner's identity cache is guarded by `OSAllocatedUnfairLock`.
 - The two loops are `Task`s owned by the model. The memory-pressure source fires on the main queue and calls `MainActor.assumeIsolated`.
 
+## MCP server (`ramraider-mcp`)
+
+A separate command-line target that reuses the app's Memory, Processes, LLM and HeadroomCalculator sources. It has no UI and no dependencies; XcodeGen embeds it in `RamRaider.app/Contents/MacOS/`, where the app's signature covers it.
+
+```
+stdin (newline-delimited JSON-RPC 2.0) ──► MCPServer.handle(line:)
+                                            │ initialize · ping · tools/list · tools/call
+                                            ▼
+                              DiagnosticsCollector.collect(sampleSeconds:)
+   scan #1 + CPU ticks + MemorySampler ─┐   (Ollama / LM Studio fetched in parallel)
+   sleep sample_seconds                 │
+   scan #2 + CPU ticks ─────────────────┤
+                                        ▼
+       ProcessUsage (CPU %, app groups, AI-app process trees)   SystemProbe (load, thermal, disk)
+       HeadroomCalculator · LLMDetector · LLMAdvisor
+                                        ▼
+                      SlowdownAnalyzer.findings (pure rules) ──► DiagnosticReport (Encodable)
+                                        ▼
+stdout ◄── result: summary text + JSON text + structuredContent          stderr ◄── logs
+```
+
+- **Pure rules.** `ProcessUsage` and `SlowdownAnalyzer` take values and return values, and are unit-tested with synthetic process trees and states.
+- **CPU % needs two scans.** Per-process CPU comes from the change in `ri_user_time + ri_system_time` (Mach ticks converted with `mach_timebase_info`) between two scans, so CPU-reporting tools block for `sample_seconds`.
+- **AI-app trees.** Each AI app's descendants are found through `pbi_ppid`. A descendant that is itself an AI app (the Claude app running the Claude Code CLI) is reported under its own name only.
+- **Privacy by construction.** `DiagnosticReport` has no fields for paths, pids, arguments or user names, so they can't leak into a conversation.
+- **Settings.** Inside the app bundle the server's main bundle is RamRaider's, so it reads `UserDefaults.standard` (the app's safety buffer); run elsewhere, it reads the `app.ramraider.RamRaider` suite.
+
 ## Why some choices were made
 
 - **127.0.0.1 instead of `localhost`.** Ollama and LM Studio bind IPv4 loopback by default; `localhost` can try `::1` first and wait for it to fail.
