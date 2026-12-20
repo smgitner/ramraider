@@ -81,7 +81,9 @@ The walkthrough below covers the full local build. The store build keeps memory 
 - **What to do:** up to three ranked tips for running your model efficiently, such as unloading a model, closing a big app, using a smaller quantization, or how big a model still fits. Commands come with a copy button (see [the rules](#what-to-do-the-advice-rules))
 - **Local LLMs:** each loaded model or LLM process, its memory, where the number came from, and for Ollama how long until the model unloads
 - **Top apps:** the six largest apps by memory footprint, with helper processes grouped under their app
-- Swap used, the GPU wired-memory cap, Settings (⌘,), **Connect AI…** (the built-in MCP setup guide), a Terminal button that opens Terminal, a Purge button (asks first, then runs macOS's `purge` with your admin password to empty the disk cache; it doesn't close apps or shrink a loaded model; not in the App Store build), ⓘ About (version and “RamRaider © SMG Mediaworks LLC”), Quit (⌘Q)
+- Swap used, the GPU wired-memory cap, Settings (⌘,), **Connect AI…** (the built-in MCP setup guide), Quit (⌘Q)
+- Under **What to do**, two big buttons next to the copyable commands: **Open Terminal** (copy a command, open Terminal, paste with ⌘V) and **Purge Memory** (asks first, then runs macOS's `purge` with your admin password to empty the disk cache; it doesn't close apps or shrink a loaded model; not in the App Store build)
+- **About** is in Settings: version, “RamRaider © SMG Mediaworks LLC” and a button for the standard About panel
 
 **Settings:** safety buffer (default 2 GB), refresh interval (default 2 s), low-headroom alert threshold (default 3 GB), alerts on/off, launch at login, GB vs %, the list of LLM process names, and a button to open the MCP setup guide.
 

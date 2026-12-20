@@ -10,6 +10,9 @@ struct SettingsView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemMessage: String?
 
+    private static let appVersion =
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+
     var body: some View {
         Form {
             Section("Headroom") {
@@ -94,6 +97,16 @@ struct SettingsView: View {
                 Text("LLM process names")
             }
             #endif
+
+            Section("About") {
+                LabeledContent("Version", value: Self.appVersion)
+                Text("RamRaider © SMG Mediaworks LLC")
+                    .foregroundStyle(.secondary)
+                Button("Show About RamRaider…") {
+                    NSApp.activate()
+                    NSApp.orderFrontStandardAboutPanel(nil)
+                }
+            }
         }
         .formStyle(.grouped)
         .frame(width: 480)

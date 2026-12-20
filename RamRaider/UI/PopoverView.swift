@@ -5,18 +5,18 @@ struct PopoverView: View {
     let model: HeadroomModel
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
-    @State private var confirmingPurge = false
-    @State private var isPurging = false
-    @State private var purgeStatus: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let snapshot = model.snapshot, let breakdown = model.breakdown {
                 HeaderView(model: model, snapshot: snapshot, breakdown: breakdown)
                 MemoryBarView(breakdown: breakdown)
-                if !model.advice.isEmpty {
-                    Divider()
-                    AdviceSection(tips: model.advice)
+                Divider()
+                VStack(alignment: .leading, spacing: 10) {
+                    if !model.advice.isEmpty {
+                        AdviceSection(tips: model.advice)
+                    }
+                    QuickActions(model: model)
                 }
                 Divider()
                 LLMSection(entries: model.llmEntries, hasScanned: model.hasScanned)
@@ -31,12 +31,6 @@ struct PopoverView: View {
             } else {
                 ProgressView("Reading memory…")
                     .frame(maxWidth: .infinity)
-            }
-            if let purgeStatus {
-                Text(purgeStatus)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             footerButtons
         }
@@ -59,49 +53,66 @@ struct PopoverView: View {
             .help("How to load RamRaider's MCP server into Claude, Codex or ChatGPT")
             #endif
             Spacer()
-            Button {
-                SystemActions.openTerminal()
-            } label: {
-                Image(systemName: "terminal")
-            }
-            .buttonStyle(.borderless)
-            .help("Open Terminal")
-            .accessibilityLabel("Open Terminal")
-            #if !RAMRAIDER_APP_STORE
-            Button {
-                NSApp.activate()
-                confirmingPurge = true
-            } label: {
-                if isPurging {
-                    ProgressView().controlSize(.mini)
-                } else {
-                    Image(systemName: "wind")
-                }
-            }
-            .buttonStyle(.borderless)
-            .disabled(isPurging)
-            .help("Purge memory: flush the disk cache (asks for your Mac password)")
-            .accessibilityLabel("Purge memory")
-            .confirmationDialog("Purge memory?", isPresented: $confirmingPurge) {
-                Button("Purge") { runPurge() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Runs macOS's purge command, which empties the disk cache so that memory counts as free. It does not close apps or shrink a loaded model. Your Mac asks for an administrator password, and things may feel slower for a minute while the cache refills.")
-            }
-            #endif
-            Button {
-                NSApp.activate()
-                NSApp.orderFrontStandardAboutPanel(nil)
-            } label: {
-                Image(systemName: "info.circle")
-            }
-            .buttonStyle(.borderless)
-            .help("About RamRaider")
-            .accessibilityLabel("About RamRaider")
             Button("Quit RamRaider") { NSApp.terminate(nil) }
                 .keyboardShortcut("q", modifiers: .command)
         }
         .controlSize(.small)
+    }
+}
+
+/// Big, labeled Terminal and Purge buttons, right under the "What to do" commands
+/// so you can copy a command, open Terminal and paste it.
+private struct QuickActions: View {
+    let model: HeadroomModel
+    @State private var confirmingPurge = false
+    @State private var isPurging = false
+    @State private var purgeStatus: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Button {
+                    SystemActions.openTerminal()
+                } label: {
+                    Label("Open Terminal", systemImage: "terminal")
+                        .frame(maxWidth: .infinity)
+                }
+                .help("Open Terminal to paste a copied command (⌘V, then Return)")
+                #if !RAMRAIDER_APP_STORE
+                Button {
+                    NSApp.activate()
+                    confirmingPurge = true
+                } label: {
+                    Group {
+                        if isPurging {
+                            HStack(spacing: 6) {
+                                ProgressView().controlSize(.small)
+                                Text("Purging…")
+                            }
+                        } else {
+                            Label("Purge Memory", systemImage: "wind")
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .disabled(isPurging)
+                .help("Empty the disk cache so that memory counts as free (asks for your Mac password)")
+                .confirmationDialog("Purge memory?", isPresented: $confirmingPurge) {
+                    Button("Purge") { runPurge() }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("Runs macOS's purge command, which empties the disk cache so that memory counts as free. It does not close apps or shrink a loaded model. Your Mac asks for an administrator password, and things may feel slower for a minute while the cache refills.")
+                }
+                #endif
+            }
+            .controlSize(.large)
+            if let purgeStatus {
+                Text(purgeStatus)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     #if !RAMRAIDER_APP_STORE
@@ -229,6 +240,12 @@ private struct AdviceRow: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
                     .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 4))
+                    if copied {
+                        Text("Copied. Click Open Terminal below, paste with ⌘V, then press Return.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
