@@ -50,6 +50,15 @@ struct PopoverView: View {
             .help("How to load RamRaider's MCP server into Claude, Codex or ChatGPT")
             #endif
             Spacer()
+            Button {
+                NSApp.activate()
+                NSApp.orderFrontStandardAboutPanel(nil)
+            } label: {
+                Image(systemName: "info.circle")
+            }
+            .buttonStyle(.borderless)
+            .help("About RamRaider")
+            .accessibilityLabel("About RamRaider")
             Button("Quit RamRaider") { NSApp.terminate(nil) }
                 .keyboardShortcut("q", modifiers: .command)
         }
