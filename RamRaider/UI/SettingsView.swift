@@ -29,6 +29,7 @@ struct SettingsView: View {
                     Stepper(value: $settings.refreshInterval, in: 1...30, step: 1) {
                         Text("\(Int(settings.refreshInterval)) s").monospacedDigit()
                     }
+                    .onChange(of: settings.refreshInterval) { model.refreshIntervalChanged() }
                 }
                 Toggle("Show headroom as a percentage of RAM in the menu bar", isOn: $settings.showPercent)
             }

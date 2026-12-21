@@ -47,7 +47,6 @@ final class ProcessScanner: Sendable {
         var groupName: String
         var bundlePath: String?
         var arguments: [String]
-        var parentPID: Int32
     }
 
     private let identities = OSAllocatedUnfairLock<[ProcessKey: Identity]>(initialState: [:])
@@ -86,7 +85,9 @@ final class ProcessScanner: Sendable {
                 footprint: Int(usage.ri_phys_footprint),
                 arguments: identity.arguments,
                 cpuTimeNanos: Self.nanoseconds(fromMachTicks: usage.ri_user_time &+ usage.ri_system_time),
-                parentPID: identity.parentPID
+                // Not cached: a process is reparented (to launchd) when its parent exits, and a stale
+                // parent PID could be reused by a new process and attribute this one to it.
+                parentPID: Self.parentPID(of: pid)
             ))
         }
 
@@ -106,8 +107,7 @@ final class ProcessScanner: Sendable {
             path: path,
             groupName: bundle?.name ?? friendlyName(forExecutable: name),
             bundlePath: bundle?.path,
-            arguments: isInterpreter(name) ? arguments(of: pid) : [],
-            parentPID: parentPID(of: pid)
+            arguments: isInterpreter(name) ? arguments(of: pid) : []
         )
     }
 

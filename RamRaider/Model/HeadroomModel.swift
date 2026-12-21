@@ -80,14 +80,7 @@ final class HeadroomModel {
         guard sampleTask == nil else { return }
         log.info("Starting samplers: \(self.sampler.totalBytes) bytes RAM, page size \(self.sampler.pageSize)")
         sampleNow()
-
-        sampleTask = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let interval = self?.settings.clampedRefreshInterval else { return }
-                try? await Task.sleep(for: .seconds(interval))
-                self?.sampleNow()
-            }
-        }
+        startSampleLoop()
         scanTask = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.scanNow()
@@ -105,6 +98,29 @@ final class HeadroomModel {
 
         if settings.alertsEnabled {
             alerts.requestAuthorizationIfNeeded()
+        }
+    }
+
+    /// Called when the refresh interval changes in Settings, so the new interval applies at once
+    /// instead of after the current (possibly 30 s) sleep finishes.
+    func refreshIntervalChanged() {
+        guard sampleTask != nil else { return }
+        sampleTask?.cancel()
+        sampleNow()
+        startSampleLoop()
+    }
+
+    private func startSampleLoop() {
+        sampleTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let interval = self?.settings.clampedRefreshInterval else { return }
+                do {
+                    try await Task.sleep(for: .seconds(interval))
+                } catch {
+                    return  // cancelled: a replacement loop (or stop()) has taken over
+                }
+                self?.sampleNow()
+            }
         }
     }
 

@@ -29,32 +29,47 @@ enum SnapshotRenderer {
                 try? await Task.sleep(for: .milliseconds(250))
             }
             #endif
-            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            render(PopoverView(model: model).background(Color(nsColor: .windowBackgroundColor)),
-                   to: directory.appendingPathComponent("popover.png"))
+            do {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            } catch {
+                FileHandle.standardError.write(Data("Cannot create \(directory.path): \(error.localizedDescription)\n".utf8))
+                exit(EXIT_FAILURE)
+            }
+            var allWritten = true
+            allWritten = render(PopoverView(model: model).background(Color(nsColor: .windowBackgroundColor)),
+                   to: directory.appendingPathComponent("popover.png")) && allWritten
             #if !RAMRAIDER_APP_STORE
             for client in [MCPSetupGuide.Client.claudeCode, .chatGPT] {
-                render(MCPHelpView(client: client).content.padding(20).background(Color(nsColor: .windowBackgroundColor)),
-                       to: directory.appendingPathComponent("mcp-help-\(client.rawValue).png"))
+                allWritten = render(MCPHelpView(client: client).content.padding(20).background(Color(nsColor: .windowBackgroundColor)),
+                       to: directory.appendingPathComponent("mcp-help-\(client.rawValue).png")) && allWritten
             }
             #endif
-            render(MenuBarLabel(model: model).padding(4).background(Color(nsColor: .windowBackgroundColor)),
-                   to: directory.appendingPathComponent("menubar.png"))
+            allWritten = render(MenuBarLabel(model: model).padding(4).background(Color(nsColor: .windowBackgroundColor)),
+                   to: directory.appendingPathComponent("menubar.png")) && allWritten
             printSummary(model)
-            exit(model.hasScanned && model.snapshot != nil ? EXIT_SUCCESS : EXIT_FAILURE)
+            // Success means the model finished a sample and scan AND every PNG was written.
+            exit(allWritten && model.hasScanned && model.snapshot != nil ? EXIT_SUCCESS : EXIT_FAILURE)
         }
     }
 
-    private static func render(_ view: some View, to url: URL) {
+    /// Renders `view` to a PNG at `url`; returns false (and reports why on stderr) if rendering or writing failed.
+    @discardableResult
+    private static func render(_ view: some View, to url: URL) -> Bool {
         let renderer = ImageRenderer(content: view)
         renderer.scale = 2
         guard let image = renderer.nsImage,
               let tiff = image.tiffRepresentation,
               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
             FileHandle.standardError.write(Data("Failed to render \(url.lastPathComponent)\n".utf8))
-            return
+            return false
         }
-        try? png.write(to: url)
+        do {
+            try png.write(to: url)
+            return true
+        } catch {
+            FileHandle.standardError.write(Data("Failed to write \(url.path): \(error.localizedDescription)\n".utf8))
+            return false
+        }
     }
 
     private static func printSummary(_ model: HeadroomModel) {
